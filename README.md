@@ -17,6 +17,8 @@ bun add @roprgm/ui
 @import "@roprgm/ui/themes/default.css";
 ```
 
+For graphite panels and compact controls, choose [Studio](#studio) as your package theme.
+
 Or copy components into your app with the shadcn CLI. No package needed: each component brings the theme and the components it uses.
 
 ```bash
@@ -88,6 +90,39 @@ Each one has a page with live examples, their code, and its install command on t
 ## Theme
 
 `base.css` holds the tokens with their defaults, the materials as plain as they can be, the utilities, and the page's rules: 13px text on a dark background. A theme imports it and sets again what it changes: `themes/default.css` draws the materials with light and shadow, lifts what sits on a card, and sets Geist when your app loads it. The comments in these files describe each token.
+
+### Studio
+
+Import one theme after Tailwind. Studio uses Geist and Geist Mono when loaded. The shadcn registry keeps the default theme.
+
+```css
+@import "tailwindcss";
+@import "@roprgm/ui/themes/studio.css";
+```
+
+Use a regular `Button` for actions. It lights up on press. Add `studio-pad` to a `Button` or `IconButton` for a matte face that sinks 1px on press. Bind `aria-pressed` to the setting. Selected pads tint the background and label. Set `--studio-light` to customize the tint.
+
+```tsx
+"use client";
+
+import { Button } from "@roprgm/ui/button";
+import { useState } from "react";
+
+export function GridToggle() {
+  const [grid, setGrid] = useState(false);
+  return (
+    <Button className="studio-pad" aria-pressed={grid} onClick={() => setGrid(!grid)}>
+      Grid
+    </Button>
+  );
+}
+```
+
+Choose Studio in the docs to preview the components, or try the [title editor](https://ui.roprgm.com/blocks/title-editor?theme=studio).
+
+**Prompt for an agent**
+
+> Build the editor with @roprgm/ui and Tailwind v4. Import @roprgm/ui/themes/studio.css after Tailwind. Use material-panel for docked tools, Card for groups, and raised popups over panels. Use Button for commands and studio-pad with aria-pressed on Button or IconButton for persistent switches. Use the library's materials and color tokens throughout.
 
 ### Colors
 

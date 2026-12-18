@@ -22,6 +22,7 @@
   "exports": {
     "./base.css": "./src/base.css",
     "./themes/default.css": "./src/themes/default.css",
+    "./themes/studio.css": "./src/themes/studio.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
