@@ -196,3 +196,14 @@ test("standard buttons light up in place and popup triggers stay still", async (
   await expect(trigger).toHaveCSS("translate", "none");
   await page.mouse.up();
 });
+
+test("if both stylesheets fail the page offers a reload", async ({ page }) => {
+  await page.route("**/assets/*.css", (route) =>
+    route.fulfill({ status: 503 }),
+  );
+  await page.goto("/components/button?theme=studio");
+  await expect(
+    page.getByText("Styles unavailable. Reload to retry.").first(),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/theme=studio$/);
+});

@@ -100,7 +100,7 @@ export function useTheme() {
 
     if (recovering) {
       delete link.dataset.fallback;
-      if (!link.sheet) {
+      if (link.disabled) {
         toast.add({
           title: "Styles unavailable. Reload to retry.",
           priority: "high",

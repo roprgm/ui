@@ -39,7 +39,10 @@
         selected.onload = reveal;
         selected.onerror = () => {
           fallback.onload = reveal;
-          fallback.onerror = reveal;
+          fallback.onerror = () => {
+            fallback.disabled = true;
+            reveal();
+          };
           fallback.dataset.fallback = "";
           selected.disabled = true;
           selected.media = "not all";
