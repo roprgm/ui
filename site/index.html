@@ -13,7 +13,46 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="./index.css" />
+    <noscript><link rel="stylesheet" href="/index.css" vite-ignore /></noscript>
+    <link id="theme-default" rel="stylesheet" href="/index.css" disabled media="not all" blocking="render" vite-ignore />
+    <link id="theme-studio" rel="stylesheet" href="/studio.css" disabled media="not all" blocking="render" vite-ignore />
+    <script>
+      // Choose one render-blocking sheet before hydration, even on a direct link.
+      window.themeReady = new Promise((resolve) => {
+        let theme = new URLSearchParams(location.search).get("theme");
+        if (theme !== "studio" && theme !== "default") {
+          try {
+            theme = localStorage.getItem("theme");
+          } catch {}
+        }
+        const standard = document.getElementById("theme-default");
+        const studio = document.getElementById("theme-studio");
+        const selected = theme === "studio" ? studio : standard;
+        const fallback = theme === "studio" ? standard : studio;
+        // Firefox can paint before a stylesheet enabled by script has loaded.
+        const root = document.documentElement;
+        root.style.visibility = "hidden";
+        function reveal() {
+          root.style.removeProperty("visibility");
+          resolve();
+        }
+        selected.onload = reveal;
+        selected.onerror = () => {
+          fallback.onload = reveal;
+          fallback.onerror = () => {
+            fallback.disabled = true;
+            reveal();
+          };
+          fallback.dataset.fallback = "";
+          selected.disabled = true;
+          selected.media = "not all";
+          fallback.media = "all";
+          fallback.disabled = false;
+        };
+        selected.media = "all";
+        selected.disabled = false;
+      });
+    </script>
   </head>
   <body>
     <div id="root"><!--app--></div>

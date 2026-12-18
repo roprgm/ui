@@ -1,0 +1,201 @@
+/* Graphite panels, raised controls and matte pads. */
+
+@import "../base.css";
+
+@theme {
+  --font-sans: "Geist Variable", "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+  --font-weight-selected: 500;
+  --button-transition: none;
+  --button-travel: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 5px;
+  --radius-xl: 6px;
+
+  --color-level-1: oklch(15.46% 0.0066 271);
+  --color-level-2: oklch(19.54% 0.0087 264);
+  --color-level-3: oklch(25.2% 0.0099 268);
+  --color-level-4: oklch(28.91% 0.0095 268);
+  --color-level-5: oklch(31.75% 0.011 271);
+  --color-level-6: oklch(35.56% 0.0111 264);
+  --color-level-7: oklch(38.89% 0.0115 258);
+  --color-level-8: oklch(42.56% 0.0133 257);
+  --color-level-9: oklch(46.26% 0.0133 257);
+  --color-level-10: oklch(49.96% 0.0133 257);
+  --color-level-11: oklch(53.66% 0.0133 257);
+  --color-level-12: oklch(57.36% 0.0133 257);
+
+  --color-foreground: oklch(95% 0.004 286);
+  --color-secondary: oklch(79.09% 0.0139 262);
+  --color-muted: oklch(72% 0.0162 261);
+  --color-disabled: oklch(53.74% 0.0168 264);
+  --color-accent: oklch(90.98% 0.0042 271);
+  --color-on-accent: oklch(18.22% 0 0);
+  --color-focus: oklch(76.33% 0.1283 247);
+  --color-border: var(--color-level-0);
+  --color-border-subtle: var(--color-level-0);
+
+  --color-background: var(--color-level-1);
+  --color-hover: var(--color-level-2);
+  --color-field: var(--color-level-0);
+
+  --inset-shadow-card: inset 0 0 0 1px oklch(100% 0 0 / 0.06);
+  --shadow-float: var(--inset-shadow-card), 0 4px 12px oklch(0% 0 0 / 0.5);
+  --shadow-field: inset 0 1px 0 var(--color-level-0);
+  --studio-shadow:
+    0 0 0.5px oklch(0% 0 0 / 0.3), 0 1.5px 2px oklch(0% 0 0 / 0.5);
+  --shadow-control: inset 0 1px 0 oklch(100% 0 0 / 0.08), var(--studio-shadow);
+}
+
+@layer components {
+  .material-panel,
+  .material-card,
+  .material-float {
+    --color-background: var(--color-level-3);
+    --color-hover: var(--color-level-4);
+    --color-control: var(--color-level-5);
+    --color-control-hover: var(--color-level-6);
+    --color-field: var(--color-level-1);
+  }
+
+  :where(.material-panel, .material-card, .material-float)
+    :is(.material-card, .material-float),
+  .material-float[data-raised] {
+    --color-background: var(--color-level-5);
+    --color-hover: var(--color-level-6);
+    --color-control: var(--color-level-7);
+    --color-control-hover: var(--color-level-8);
+    --color-field: var(--color-level-3);
+  }
+
+  [data-slot="separator"][data-orientation="horizontal"] {
+    box-shadow: 0 1px 0 var(--color-border);
+  }
+
+  [data-slot="separator"][data-orientation="vertical"] {
+    box-shadow: 1px 0 0 var(--color-border);
+  }
+
+  [data-slot="scrub-input"] {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Shade the fill a control already has, including a primary or custom fill. */
+@utility material-control {
+  background-image: var(
+    --studio-face,
+    linear-gradient(transparent, oklch(0% 0 0 / 0.18))
+  );
+}
+
+@utility segmented {
+  font-weight: 500;
+}
+
+@layer components {
+  :is(
+    [data-slot="button"],
+    [data-slot="icon-button"],
+    [data-slot="copy-button"],
+    [data-slot="toast-action"],
+    [data-slot="notice-close"]
+  ) {
+    --shadow-control: var(--studio-shadow);
+    position: relative;
+    font-weight: 500;
+
+    /* The edge light fades down the sides of the face. */
+    &:is(.material-control, .studio-pad, [aria-pressed="true"])::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px var(--studio-edge, oklch(100% 0 0 / 0.08));
+      mask-image: linear-gradient(var(--color-level-0), transparent 40%);
+      pointer-events: none;
+    }
+
+    &[data-variant="ghost"] {
+      --color-secondary: var(--color-foreground);
+      --color-pressed: var(--color-hover);
+    }
+
+    &:not(.studio-pad)[aria-pressed="true"] {
+      @apply material-control;
+      --color-control: var(--color-accent);
+      --color-control-hover: var(--color-primary-hover);
+      --color-hover: var(--color-primary-hover);
+      --color-foreground: var(--color-on-accent);
+    }
+
+    &:not(.studio-pad):active::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: oklch(100% 0 0 / 0.15);
+      pointer-events: none;
+    }
+  }
+
+  /* Keep the same matte fill through hover and press, even on a ghost icon button. */
+  .studio-pad:is([data-slot="button"], [data-slot="icon-button"]) {
+    --button-travel: 1px;
+    --studio-edge: oklch(100% 0 0 / 0.11);
+    --studio-shade: transparent;
+    --studio-tint: transparent;
+    --studio-face:
+      linear-gradient(var(--studio-shade), var(--studio-shade)),
+      linear-gradient(var(--studio-tint), var(--studio-tint)),
+      linear-gradient(oklch(100% 0 0 / 0.05), transparent);
+    --shadow-control: 0 0 0 1px var(--color-field), var(--studio-shadow);
+    --color-foreground: var(--color-accent);
+    --color-control-hover: var(--color-control);
+    --color-hover: var(--color-control);
+    --color-pressed: var(--color-control);
+    background-color: var(--color-control);
+    background-image: var(--studio-face);
+    box-shadow: var(--shadow-control);
+    font-weight: 600;
+
+    &[data-variant="primary"] {
+      --color-primary: var(--color-control);
+      --color-primary-hover: var(--color-control);
+      --color-on-primary: var(--color-foreground);
+    }
+
+    &:is(:hover, [data-popup-open]) {
+      --studio-shade: oklch(100% 0 0 / 0.035);
+    }
+
+    &:active {
+      --studio-shade: oklch(0% 0 0 / 0.25);
+      --studio-edge: transparent;
+      --studio-shadow:
+        0 0 0.5px oklch(0% 0 0 / 0.3), 0 0.5px 0.5px oklch(0% 0 0 / 0.3);
+    }
+
+    &[aria-pressed="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 6px 2px;
+      height: 2px;
+      border-radius: 9999px;
+      background-color: currentColor;
+      pointer-events: none;
+      forced-color-adjust: none;
+    }
+
+    &[aria-pressed="true"] {
+      --studio-tint: color-mix(in srgb, currentColor 8%, transparent);
+      --color-foreground: color-mix(
+        in oklab,
+        var(--studio-light, var(--color-focus)) 50%,
+        oklch(100% 0 0)
+      );
+    }
+  }
+}

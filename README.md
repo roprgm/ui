@@ -17,6 +17,8 @@ bun add @roprgm/ui
 @import "@roprgm/ui/themes/default.css";
 ```
 
+For graphite panels and compact controls, choose [Studio](#studio) as your package theme.
+
 Or copy components into your app with the shadcn CLI. No package needed: each component brings the theme and the components it uses.
 
 ```bash
@@ -88,6 +90,39 @@ Each one has a page with live examples, their code, and its install command on t
 ## Theme
 
 `base.css` holds the tokens with their defaults, the materials as plain as they can be, the utilities, and the page's rules: 13px text on a dark background. A theme imports it and sets again what it changes: `themes/default.css` draws the materials with light and shadow, lifts what sits on a card, and sets Geist when your app loads it. The comments in these files describe each token.
+
+### Studio
+
+Import one theme after Tailwind. Studio uses Geist and Geist Mono when loaded. The shadcn registry keeps the default theme.
+
+```css
+@import "tailwindcss";
+@import "@roprgm/ui/themes/studio.css";
+```
+
+Use a regular `Button` for actions. It lights up on press. Add `studio-pad` to a `Button` or `IconButton` for a matte face that sinks 1px on press. Bind `aria-pressed` to the setting. A selected pad stays lit along its lower edge after release. Set `--studio-light` to customize the indicator and tint. Popup triggers stay in place.
+
+```tsx
+"use client";
+
+import { Button } from "@roprgm/ui/button";
+import { useState } from "react";
+
+export function GridToggle() {
+  const [grid, setGrid] = useState(false);
+  return (
+    <Button className="studio-pad" aria-pressed={grid} onClick={() => setGrid(!grid)}>
+      Grid
+    </Button>
+  );
+}
+```
+
+Choose Studio in the docs to preview the components, or try the [title editor](https://ui.roprgm.com/blocks/title-editor?theme=studio).
+
+**Prompt for an agent**
+
+> Build the editor with @roprgm/ui and Tailwind v4. Import @roprgm/ui/themes/studio.css after Tailwind. Use material-panel for docked tools, Card for groups, and raised popups over panels. Use Button for commands and studio-pad with aria-pressed on Button or IconButton for persistent switches. Use the library's materials and color tokens throughout.
 
 ### Colors
 
@@ -185,5 +220,7 @@ bun run dev
 ```
 
 `bun run check` formats, lints, and type-checks. `bun run build` compiles the package, the registry, and the docs site.
+
+To test theme switching in the built docs, run `bunx playwright install chromium --only-shell` once, then `bun run build` and `bun run test:studio`.
 
 Publishing a GitHub release publishes the package to npm. The release tag must match the version in `package.json`, such as `v0.6.0`.

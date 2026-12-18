@@ -5,7 +5,7 @@ import { type ComponentProps, cloneElement, type ReactElement } from "react";
 
 const button = cva(
   // The 1px press moves faster than the colors ease.
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 whitespace-nowrap [transition:all_200ms_var(--default-transition-timing-function),translate_100ms_var(--default-transition-timing-function)] focus-ring active:not-aria-[haspopup]:translate-y-px dim-disabled",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 whitespace-nowrap [transition:var(--button-transition,all_200ms_var(--default-transition-timing-function),translate_100ms_var(--default-transition-timing-function))] focus-ring active:not-aria-[haspopup]:translate-y-[var(--button-travel,1px)] dim-disabled",
   {
     variants: {
       variant: {

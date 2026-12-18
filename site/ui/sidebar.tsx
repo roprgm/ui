@@ -1,5 +1,6 @@
 import { IconButton } from "@roprgm/ui/icon-button";
 import { ScrollArea } from "@roprgm/ui/scroll-area";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { type Section, sections } from "@/tree";
 import { version } from "../../package.json";
@@ -33,7 +34,7 @@ const navSections: NavSection[] = sections.map((section) => ({
   items: nodes(section),
 }));
 
-function Brand() {
+function Brand({ children }: { children?: ReactNode }) {
   return (
     <div className="flex items-center gap-1">
       <Link
@@ -41,11 +42,14 @@ function Brand() {
         className="flex items-baseline gap-2 rounded-sm px-1 font-medium transition focus-ring"
       >
         @roprgm/ui
-        <span className="font-normal text-muted">{version}</span>
+        <span className="hidden font-normal text-muted min-[380px]:inline">
+          {version}
+        </span>
       </Link>
+      {children}
       <IconButton
         label="GitHub"
-        className="ml-auto"
+        className="md:ml-auto"
         render={
           <a
             href="https://github.com/roprgm/ui"
@@ -61,11 +65,12 @@ function Brand() {
 }
 
 /** The tree, docked at the left on wide screens. */
-export function Sidebar() {
+export function Sidebar({ children }: { children: ReactNode }) {
   return (
     <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-4 py-5 pl-4 md:flex">
-      <div className="pr-4 pl-1.5">
+      <div className="flex flex-col gap-3 pr-4 pl-1.5">
         <Brand />
+        {children}
       </div>
       <ScrollArea fade className="flex-1">
         <div className="pr-4 pb-8">
@@ -77,10 +82,10 @@ export function Sidebar() {
 }
 
 /** A bar over the page on narrow screens, whose menu opens the tree. */
-export function MobileBar() {
+export function MobileBar({ children }: { children: ReactNode }) {
   return (
     <MobileMenu sections={navSections}>
-      <Brand />
+      <Brand>{children}</Brand>
     </MobileMenu>
   );
 }

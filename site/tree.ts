@@ -101,6 +101,11 @@ const fundamentals = group("fundamentals", [
 
 const blocks = group("blocks", [
   [
+    "title-editor",
+    "Title editor",
+    "Style a title with a typeface, alignment, toggles, and a size slider.",
+  ],
+  [
     "photo-editor",
     "Photo editor",
     "A tool rail, a canvas with a floating bar, and a resizable panel.",
