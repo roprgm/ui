@@ -40,7 +40,7 @@ export function Layout() {
         </main>
       </div>
       <Toaster />
-      <ScrollRestoration />
+      <ScrollRestoration getKey={({ state, key }) => state?.scrollKey ?? key} />
     </TooltipProvider>
   );
 }

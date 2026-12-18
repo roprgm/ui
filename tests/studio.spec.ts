@@ -18,12 +18,21 @@ test("a Studio link loads one stylesheet and keeps the selected section", async 
   await expect(page.locator("#theme-studio")).toHaveAttribute("media", "all");
   expect(sheets).toHaveLength(1);
   expect(sheets[0]).toContain("studio-");
+  await expect(page.getByRole("combobox", { name: "Theme" })).toHaveText(
+    "Studio",
+  );
   const grid = page.getByRole("button", { name: "Grid" });
   await expect(grid).toHaveCSS("height", "2px", { pseudo: "after" });
   await grid.click();
   await expect(grid).toHaveAttribute("aria-pressed", "false");
-  await choose(page, "Default");
+  await page.evaluate(() => window.scrollTo(0, 200));
+  await page.getByRole("combobox", { name: "Theme" }).press("Enter");
+  await expect(page.getByRole("option", { name: "Default" })).toBeVisible();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/button\?theme=default&ref=qa#studio-pads$/);
+  await expect(page.locator("#theme-default")).toHaveAttribute("media", "all");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(200);
   await expect(grid).toHaveAttribute("aria-pressed", "false");
 });
 
@@ -52,8 +61,15 @@ test("a failed stylesheet falls back without losing the page and can be retried"
 }) => {
   const studio = "**/assets/studio-*.css";
   await page.route(studio, (route) => route.fulfill({ status: 503 }));
-  await page.goto("/blocks/title-editor?theme=studio");
+  await page.addInitScript(() => localStorage.setItem("theme", "studio"));
+  await page.goto("/blocks/title-editor");
   await expect(page).toHaveURL(/theme=default$/);
+  expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe(
+    "studio",
+  );
+  await expect(
+    page.getByText("Could not load the theme").first(),
+  ).toBeVisible();
   const title = page.getByRole("textbox", { name: "Title" });
   await title.fill("Spring");
   await choose(page, "Studio");
@@ -70,10 +86,80 @@ test("Studio extends segmented without overriding caller utilities", async ({
 }) => {
   await page.goto("/blocks/title-editor?theme=studio");
   const alignment = page.getByRole("group", { name: "Alignment" });
-  await expect(alignment).toHaveCSS("padding", "2px");
+  await expect(alignment).toHaveCSS("padding", "3px");
   await expect(alignment).toHaveCSS("gap", "2px");
-  await expect(alignment).toHaveCSS("font-size", "12px");
+  await expect(alignment).toHaveCSS("font-weight", "500");
   await alignment.evaluate((group) => group.classList.add("p-4", "text-lg"));
   await expect(alignment).toHaveCSS("padding", "16px");
   await expect(alignment).toHaveCSS("font-size", "18px");
+});
+
+test("a failed Default stylesheet falls back to Studio", async ({ page }) => {
+  await page.route("**/assets/index-*.css", (route) =>
+    route.fulfill({ status: 503 }),
+  );
+  await page.goto("/blocks/title-editor");
+  await expect(page).toHaveURL(/theme=studio$/);
+  await expect(page.getByRole("combobox", { name: "Theme" })).toHaveText(
+    "Studio",
+  );
+  await expect(page.locator("#theme-studio")).toHaveAttribute("media", "all");
+});
+
+test("the pad press is independent of its persistent selection", async ({
+  page,
+}) => {
+  await page.goto("/components/button?theme=studio#studio-pads");
+  await expect(page.getByRole("combobox", { name: "Theme" })).toHaveText(
+    "Studio",
+  );
+  const snap = page.getByRole("button", { name: "Snap" });
+  await snap.hover();
+  await page.mouse.down();
+  await expect(snap).toHaveCSS("translate", "0px 1px");
+  await expect(snap).toHaveAttribute("aria-pressed", "false");
+  await page.mouse.up();
+  await expect(snap).toHaveAttribute("aria-pressed", "true");
+  await expect(snap).toHaveCSS("translate", "none");
+  await expect(snap).toHaveCSS("height", "2px", { pseudo: "after" });
+});
+
+test("a slow switch can be cancelled and selected again", async ({ page }) => {
+  const pattern = "**/assets/studio-*.css";
+  await page.goto("/blocks/title-editor");
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(pattern, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  const pending = page.waitForRequest(pattern);
+  await choose(page, "Studio");
+  await pending;
+  await choose(page, "Default");
+  const loaded = page.waitForResponse(pattern);
+  release();
+  await (await loaded).finished();
+  await expect(page.locator("#theme-default")).toHaveAttribute("media", "all");
+  await choose(page, "Studio");
+  await expect(page.locator("#theme-studio")).toHaveAttribute("media", "all");
+});
+
+test("Back keeps the latest selection on a previously themed page", async ({
+  page,
+}) => {
+  await page.goto("/blocks/title-editor?theme=studio");
+  await expect(page.getByRole("combobox", { name: "Theme" })).toHaveText(
+    "Studio",
+  );
+  await page.locator('aside a[href="/components/button"]').first().click();
+  await choose(page, "Default");
+  await expect(page.locator("#theme-default")).toHaveAttribute("media", "all");
+  await page.goBack();
+  await expect(page).toHaveURL(/title-editor\?theme=default$/);
+  await expect(page.getByRole("combobox", { name: "Theme" })).toHaveText(
+    "Default",
+  );
 });

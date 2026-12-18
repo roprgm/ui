@@ -1,12 +1,12 @@
 "use client";
 
 import { Button } from "@roprgm/ui/button";
+import { Card } from "@roprgm/ui/card";
 import { CopyButton } from "@roprgm/ui/copy-button";
 import { IconButton } from "@roprgm/ui/icon-button";
 import { Input } from "@roprgm/ui/input";
-import { Section } from "@roprgm/ui/section";
+import { Section, SectionAction } from "@roprgm/ui/section";
 import { Select } from "@roprgm/ui/select";
-import { Separator } from "@roprgm/ui/separator";
 import { Slider } from "@roprgm/ui/slider";
 import { Toggle, ToggleGroup } from "@roprgm/ui/toggle-group";
 import { useId, useState } from "react";
@@ -19,6 +19,10 @@ const fonts = [
 ];
 
 const defaultSize = 32;
+
+// Also show the selection when this example uses the default theme.
+const pad =
+  "studio-pad aria-pressed:inset-ring-1 aria-pressed:inset-ring-foreground/50 forced-colors:aria-pressed:outline";
 
 export default function TitleEditor() {
   const alignment = useId();
@@ -35,19 +39,20 @@ export default function TitleEditor() {
 
   return (
     <div className="mx-auto max-w-lg py-3 @sm:px-3">
-      <div className="material-panel">
+      <Card>
         <Section className="flex-row items-center">
           <h2 className="flex-1 font-semibold">Title editor</h2>
-          <IconButton
-            label="Show title"
-            className="studio-pad [--studio-light:var(--color-success)]"
-            aria-pressed={visible}
-            onClick={() => setVisible(!visible)}
-          >
-            <EyeIcon />
-          </IconButton>
+          <SectionAction>
+            <IconButton
+              label="Show title"
+              className={`${pad} [--studio-light:var(--color-success)]`}
+              aria-pressed={visible}
+              onClick={() => setVisible(!visible)}
+            >
+              <EyeIcon />
+            </IconButton>
+          </SectionAction>
         </Section>
-        <Separator />
         <Section>
           <div className="grid min-h-36 items-center rounded-md p-4 material-field">
             {visible && (
@@ -95,14 +100,14 @@ export default function TitleEditor() {
               ))}
             </ToggleGroup>
             <Button
-              className="studio-pad"
+              className={pad}
               aria-pressed={bold}
               onClick={() => setBold(!bold)}
             >
               Bold
             </Button>
             <Button
-              className="studio-pad"
+              className={pad}
               aria-pressed={italic}
               onClick={() => setItalic(!italic)}
             >
@@ -119,8 +124,7 @@ export default function TitleEditor() {
             format={(value) => `${value}px`}
           />
         </Section>
-        <Separator />
-        <Section className="flex-row justify-end gap-1.5">
+        <Section className="flex-row justify-end gap-1.5 p-1.5">
           <Button
             disabled={size === defaultSize}
             onClick={() => setSize(defaultSize)}
@@ -131,7 +135,7 @@ export default function TitleEditor() {
             Copy CSS
           </CopyButton>
         </Section>
-      </div>
+      </Card>
     </div>
   );
 }

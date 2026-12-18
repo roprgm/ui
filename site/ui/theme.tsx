@@ -1,7 +1,7 @@
 import { Select } from "@roprgm/ui/select";
 import { toast } from "@roprgm/ui/toast";
-import { useEffectEvent, useLayoutEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { useEffect, useEffectEvent, useState } from "react";
+import { useLocation, useNavigate, useNavigationType } from "react-router";
 
 const themes = [
   { value: "default", label: "Default" },
@@ -23,57 +23,82 @@ function remember(theme: Theme) {
 }
 
 export function useTheme() {
-  const { search, hash } = useLocation();
+  const { search, hash, state, key } = useLocation();
   const navigate = useNavigate();
   const [theme, setTheme] = useState<Theme>();
-  const requested = new URLSearchParams(search).get("theme");
+  const action = useNavigationType();
+  const param = new URLSearchParams(search).get("theme");
+  const requested =
+    param === "studio" || param === "default" ? param : undefined;
 
-  const target =
-    requested === "studio" || requested === "default" ? requested : theme;
+  // Back and Forward should restore the page, keeping the latest choice.
+  const restoring =
+    action === "POP" && theme && requested && requested !== theme;
+  const target = restoring ? theme : (requested ?? theme);
 
-  function select(value: Theme) {
+  function select(value: Theme, fallback = false) {
     const params = new URLSearchParams(search);
     params.set("theme", value);
     navigate(
       { search: params.toString(), hash },
-      { replace: true, preventScrollReset: true },
+      // Reuse the current scroll position even if the user left the linked heading.
+      {
+        replace: true,
+        state: { fallback, scrollKey: state?.scrollKey ?? key },
+      },
     );
   }
 
   const reportFailure = useEffectEvent((fallback: Theme) => {
     toast.add({ title: "Could not load the theme", priority: "high" });
-    select(fallback);
+    select(fallback, true);
   });
 
-  useLayoutEffect(() => {
+  const restore = useEffectEvent(select);
+  useEffect(() => {
+    if (restoring && theme) {
+      restore(theme);
+    }
+  }, [restoring, theme]);
+
+  const save = Boolean(requested && !state?.fallback);
+  useEffect(() => {
     const studio = stylesheet("studio");
     const active =
       studio.disabled || studio.media === "not all" ? "default" : "studio";
-    const next = target ?? active;
+    const recovering = stylesheet(active).hasAttribute("data-fallback");
+    const next = recovering ? active : (target ?? active);
     const sheet = stylesheet(next);
     const previous = stylesheet(next === "studio" ? "default" : "studio");
 
     function loaded() {
       // Keep both sheets cached after the first switch.
-      previous.media = "not all";
-      sheet.media = "all";
-      remember(next);
+      if (previous.media !== "not all") {
+        previous.media = "not all";
+      }
+      if (sheet.media !== "all") {
+        sheet.media = "all";
+      }
+      if (save || next !== active) {
+        remember(next);
+      }
     }
 
     function failed() {
       sheet.disabled = true;
+      if (!previous.sheet) {
+        // Both stylesheets failed. Leave retries to the user.
+        return;
+      }
       previous.media = "all";
-      previous.disabled = false;
       const fallback = next === "studio" ? "default" : "studio";
       setTheme(fallback);
       reportFailure(fallback);
     }
 
-    if (studio.hasAttribute("data-failed")) {
-      delete studio.dataset.failed;
-      setTheme("default");
-      remember("default");
-      reportFailure("default");
+    if (recovering) {
+      delete sheet.dataset.fallback;
+      reportFailure(next);
       return;
     }
     setTheme(next);
@@ -87,14 +112,14 @@ export function useTheme() {
     sheet.disabled = false;
     return () => {
       sheet.onload = null;
-      sheet.onerror = null;
-      if (sheet.media === "not all") {
+      // A cancelled switch can finish loading off-screen for the next selection.
+      sheet.onerror = () => {
         sheet.disabled = true;
-      }
+      };
     };
-  }, [target]);
+  }, [target, save]);
 
-  return { theme: theme ?? "default", select };
+  return { theme, select };
 }
 
 export function ThemePicker({ theme, select }: ReturnType<typeof useTheme>) {
@@ -102,7 +127,8 @@ export function ThemePicker({ theme, select }: ReturnType<typeof useTheme>) {
     <Select
       aria-label="Theme"
       items={themes}
-      value={theme}
+      placeholder="Theme"
+      value={theme ?? null}
       className="ml-auto w-24 md:ml-0 md:w-full"
       onValueChange={(value) => {
         if (value) {

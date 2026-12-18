@@ -4,6 +4,10 @@ import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { routes } from "./routes";
 
+// Hydration takes over the theme links after the initial load or fallback.
+declare const themeReady: Promise<void>;
+await themeReady;
+
 const app = (
   <StrictMode>
     <RouterProvider router={createBrowserRouter(routes)} />

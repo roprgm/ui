@@ -17,3 +17,5 @@ jobs:
       - run: bun run build
       - name: registry.json matches the default theme
         run: git diff --exit-code registry.json
+      - run: bunx playwright install --with-deps chromium --only-shell
+      - run: bun run test:studio

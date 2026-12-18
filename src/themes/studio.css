@@ -29,7 +29,7 @@
 
   --color-foreground: oklch(95% 0.004 286);
   --color-secondary: oklch(79.09% 0.0139 262);
-  --color-muted: oklch(68.13% 0.0162 261);
+  --color-muted: oklch(72% 0.0162 261);
   --color-disabled: oklch(53.74% 0.0168 264);
   --color-accent: oklch(90.98% 0.0042 271);
   --color-on-accent: oklch(18.22% 0 0);
@@ -92,14 +92,7 @@
 }
 
 @utility segmented {
-  margin-block: 0;
-  padding: 2px;
-  font-size: 12px;
   font-weight: 500;
-
-  & > * {
-    border-radius: calc(var(--radius-lg) - 2px);
-  }
 }
 
 @layer components {
@@ -113,10 +106,6 @@
     --shadow-control: var(--studio-shadow);
     position: relative;
     font-weight: 500;
-
-    &[data-size="sm"] {
-      font-size: 12px;
-    }
 
     /* The edge light fades down the sides of the face. */
     &:is(.material-control, .studio-pad, [aria-pressed="true"])::before {
@@ -167,17 +156,19 @@
     --color-control-hover: var(--color-control);
     --color-hover: var(--color-control);
     --color-pressed: var(--color-control);
-    --color-primary: var(--color-control);
-    --color-primary-hover: var(--color-control);
-    --color-on-primary: var(--color-foreground);
     background-color: var(--color-control);
     background-image: var(--studio-face);
     box-shadow: var(--shadow-control);
-    font-size: 11.5px;
     font-weight: 600;
 
+    &[data-variant="primary"] {
+      --color-primary: var(--color-control);
+      --color-primary-hover: var(--color-control);
+      --color-on-primary: var(--color-foreground);
+    }
+
     &:is(:hover, [data-popup-open]) {
-      --studio-shade: oklch(100% 0 0 / 0.06);
+      --studio-shade: oklch(100% 0 0 / 0.035);
     }
 
     &:active {
@@ -199,18 +190,12 @@
     }
 
     &[aria-pressed="true"] {
-      --studio-tint: color-mix(in srgb, currentColor 14%, transparent);
+      --studio-tint: color-mix(in srgb, currentColor 8%, transparent);
       --color-foreground: color-mix(
         in oklab,
-        var(--studio-light, var(--color-focus)) 70%,
-        var(--color-accent)
+        var(--studio-light, var(--color-focus)) 50%,
+        oklch(100% 0 0)
       );
     }
-  }
-}
-
-@layer utilities {
-  .studio-pad:is(:disabled, [data-disabled], [aria-disabled="true"]) {
-    opacity: 52%;
   }
 }
