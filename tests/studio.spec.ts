@@ -1,5 +1,16 @@
 import { expect, type Page, test } from "@playwright/test";
 
+async function expectTheme(page: Page, theme: "default" | "studio") {
+  const link = page.locator(`#theme-${theme}`);
+  await expect
+    .poll(() =>
+      link.evaluate(
+        (element: HTMLLinkElement) => element.sheet?.media.mediaText,
+      ),
+    )
+    .toBe("all");
+}
+
 async function choose(page: Page, name: string) {
   await page.getByRole("combobox", { name: "Theme" }).click();
   await page.getByRole("option", { name }).click();
@@ -15,7 +26,7 @@ test("a Studio link loads one stylesheet and keeps the selected section", async 
     }
   });
   await page.goto("/components/button?theme=studio&ref=qa#studio-pads");
-  await expect(page.locator("#theme-studio")).toHaveAttribute("media", "all");
+  await expectTheme(page, "studio");
   expect(sheets).toHaveLength(1);
   expect(sheets[0]).toContain("studio-");
   await expect(page.getByRole("combobox", { name: "Theme" })).toHaveText(
@@ -23,6 +34,7 @@ test("a Studio link loads one stylesheet and keeps the selected section", async 
   );
   const grid = page.getByRole("button", { name: "Grid" });
   await expect(grid).toHaveCSS("height", "2px", { pseudo: "after" });
+  await expect(grid).toHaveCSS("box-shadow", /1\.5px 2px/);
   await grid.click();
   await expect(grid).toHaveAttribute("aria-pressed", "false");
   await page.evaluate(() => window.scrollTo(0, 200));
@@ -31,8 +43,9 @@ test("a Studio link loads one stylesheet and keeps the selected section", async 
   await page.keyboard.press("Home");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/button\?theme=default&ref=qa#studio-pads$/);
-  await expect(page.locator("#theme-default")).toHaveAttribute("media", "all");
+  await expectTheme(page, "default");
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(200);
+  expect(sheets).toHaveLength(2);
   await expect(grid).toHaveAttribute("aria-pressed", "false");
 });
 
@@ -44,7 +57,7 @@ test("mobile switching keeps the editor state and remembers Studio", async ({
   const title = page.getByRole("textbox", { name: "Title" });
   await title.fill("Summer");
   await choose(page, "Studio");
-  await expect(page.locator("#theme-studio")).toHaveAttribute("media", "all");
+  await expectTheme(page, "studio");
   await expect(title).toHaveValue("Summer");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     320,
@@ -77,7 +90,7 @@ test("a failed stylesheet falls back without losing the page and can be retried"
   await expect(title).toHaveCSS("height", "28px");
   await page.unroute(studio);
   await choose(page, "Studio");
-  await expect(page.locator("#theme-studio")).toHaveAttribute("media", "all");
+  await expectTheme(page, "studio");
   await expect(title).toHaveValue("Spring");
 });
 
@@ -103,7 +116,7 @@ test("a failed Default stylesheet falls back to Studio", async ({ page }) => {
   await expect(page.getByRole("combobox", { name: "Theme" })).toHaveText(
     "Studio",
   );
-  await expect(page.locator("#theme-studio")).toHaveAttribute("media", "all");
+  await expectTheme(page, "studio");
 });
 
 test("the pad press is independent of its persistent selection", async ({
@@ -142,9 +155,9 @@ test("a slow switch can be cancelled and selected again", async ({ page }) => {
   const loaded = page.waitForResponse(pattern);
   release();
   await (await loaded).finished();
-  await expect(page.locator("#theme-default")).toHaveAttribute("media", "all");
+  await expectTheme(page, "default");
   await choose(page, "Studio");
-  await expect(page.locator("#theme-studio")).toHaveAttribute("media", "all");
+  await expectTheme(page, "studio");
 });
 
 test("Back keeps the latest selection on a previously themed page", async ({
@@ -156,10 +169,30 @@ test("Back keeps the latest selection on a previously themed page", async ({
   );
   await page.locator('aside a[href="/components/button"]').first().click();
   await choose(page, "Default");
-  await expect(page.locator("#theme-default")).toHaveAttribute("media", "all");
+  await expectTheme(page, "default");
   await page.goBack();
   await expect(page).toHaveURL(/title-editor\?theme=default$/);
   await expect(page.getByRole("combobox", { name: "Theme" })).toHaveText(
     "Default",
   );
+});
+
+test("standard buttons light up in place and popup triggers stay still", async ({
+  page,
+}) => {
+  await page.goto("/components/button?theme=studio");
+  const button = page
+    .getByRole("button", { name: "Duplicate", exact: true })
+    .first();
+  await button.hover();
+  await page.mouse.down();
+  await expect(button).toHaveCSS("translate", "0px");
+  await expect(button).toHaveCSS("content", '""', { pseudo: "after" });
+  await page.mouse.up();
+  await page.goto("/components/menu?theme=studio");
+  const trigger = page.getByRole("button", { name: "Photo actions" }).first();
+  await trigger.hover();
+  await page.mouse.down();
+  await expect(trigger).toHaveCSS("translate", "none");
+  await page.mouse.up();
 });

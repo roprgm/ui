@@ -65,56 +65,65 @@ export function useTheme() {
   useEffect(() => {
     const studio = stylesheet("studio");
     const active =
-      studio.disabled || studio.media === "not all" ? "default" : "studio";
+      (studio.sheet?.media.mediaText ?? studio.media) === "all"
+        ? "studio"
+        : "default";
     const recovering = stylesheet(active).hasAttribute("data-fallback");
     const next = recovering ? active : (target ?? active);
-    const sheet = stylesheet(next);
+    const link = stylesheet(next);
     const previous = stylesheet(next === "studio" ? "default" : "studio");
 
     function loaded() {
-      // Keep both sheets cached after the first switch.
-      if (previous.media !== "not all") {
-        previous.media = "not all";
+      // Changing link.media refetches the stylesheet in WebKit. Switch the loaded rules.
+      if (!link.sheet) {
+        return;
       }
-      if (sheet.media !== "all") {
-        sheet.media = "all";
+      if (previous.sheet) {
+        previous.sheet.media.mediaText = "not all";
       }
+      link.sheet.media.mediaText = "all";
       if (save || next !== active) {
         remember(next);
       }
     }
 
     function failed() {
-      sheet.disabled = true;
+      link.disabled = true;
       if (!previous.sheet) {
         // Both stylesheets failed. Leave retries to the user.
         return;
       }
-      previous.media = "all";
       const fallback = next === "studio" ? "default" : "studio";
       setTheme(fallback);
       reportFailure(fallback);
     }
 
     if (recovering) {
-      delete sheet.dataset.fallback;
+      delete link.dataset.fallback;
+      if (!link.sheet) {
+        toast.add({
+          title: "Styles unavailable. Reload to retry.",
+          priority: "high",
+        });
+        return;
+      }
       reportFailure(next);
       return;
     }
     setTheme(next);
-    if (!sheet.disabled && sheet.sheet) {
+    if (!link.disabled && link.sheet) {
       loaded();
       return;
     }
 
-    sheet.onload = loaded;
-    sheet.onerror = failed;
-    sheet.disabled = false;
+    link.onload = loaded;
+    link.onerror = failed;
+    link.disabled = false;
     return () => {
-      sheet.onload = null;
+      link.onload = null;
       // A cancelled switch can finish loading off-screen for the next selection.
-      sheet.onerror = () => {
-        sheet.disabled = true;
+      link.onerror = () => {
+        link.disabled = true;
       };
     };
   }, [target, save]);

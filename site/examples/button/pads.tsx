@@ -5,7 +5,7 @@ import { useState } from "react";
 
 // Also show the selection when this example uses the default theme.
 const pad =
-  "studio-pad aria-pressed:inset-ring-1 aria-pressed:inset-ring-foreground/50 forced-colors:aria-pressed:outline";
+  "studio-pad relative aria-pressed:after:absolute aria-pressed:after:inset-x-1.5 aria-pressed:after:bottom-0.5 aria-pressed:after:border-b-2";
 
 export default function Pads() {
   const [grid, setGrid] = useState(true);
