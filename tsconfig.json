@@ -17,6 +17,6 @@
       "@roprgm/ui/*": ["./src/components/*"]
     }
   },
-  "include": ["src", "site"],
+  "include": ["src", "site", "tests", "playwright.config.ts"],
   "exclude": ["site/out"]
 }

@@ -1,3 +1,21 @@
 @import "tailwindcss";
 @import "../src/themes/default.css";
 @import "./fonts.css";
+
+/* The Studio examples keep a visible selection under Default too. */
+@layer components {
+  .studio-pad[aria-pressed="true"] {
+    position: relative;
+    --color-control: var(--color-control-hover);
+    background-color: var(--color-control);
+  }
+
+  .studio-pad[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 6px 2px;
+    height: 2px;
+    border-radius: 9999px;
+    background-color: currentColor;
+  }
+}

@@ -13,7 +13,32 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="./index.css" />
+    <noscript><link rel="stylesheet" href="/index.css" vite-ignore /></noscript>
+    <link id="theme-default" rel="stylesheet" href="/index.css" disabled blocking="render" vite-ignore />
+    <link id="theme-studio" rel="stylesheet" href="/studio.css" disabled blocking="render" vite-ignore />
+    <script>
+      // Choose one render-blocking sheet before hydration, even on a direct link.
+      {
+        let theme = new URLSearchParams(location.search).get("theme");
+        if (theme !== "studio" && theme !== "default") {
+          try {
+            theme = localStorage.getItem("theme");
+          } catch {}
+        }
+        const standard = document.getElementById("theme-default");
+        const studio = document.getElementById("theme-studio");
+        if (theme === "studio") {
+          studio.onerror = () => {
+            studio.dataset.failed = "";
+            studio.disabled = true;
+            standard.disabled = false;
+          };
+          studio.disabled = false;
+        } else {
+          standard.disabled = false;
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"><!--app--></div>

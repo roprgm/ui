@@ -100,7 +100,7 @@ Import one theme after Tailwind. Studio uses Geist and Geist Mono when loaded. T
 @import "@roprgm/ui/themes/studio.css";
 ```
 
-Use a regular `Button` for actions. It lights up on press. Add `studio-pad` to a `Button` or `IconButton` for a matte face that sinks 1px on press. Bind `aria-pressed` to the setting. Selected pads tint the background and label. Set `--studio-light` to customize the tint.
+Use a regular `Button` for actions. It lights up on press. Add `studio-pad` to a `Button` or `IconButton` for a matte face that sinks 1px on press. Bind `aria-pressed` to the setting. A selected pad stays lit along its lower edge after release. Set `--studio-light` to customize the indicator and tint. Popup triggers stay in place.
 
 ```tsx
 "use client";
@@ -220,5 +220,7 @@ bun run dev
 ```
 
 `bun run check` formats, lints, and type-checks. `bun run build` compiles the package, the registry, and the docs site.
+
+To test theme switching in the built docs, run `bunx playwright install chromium --only-shell` once, then `bun run build` and `bun run test:studio`.
 
 Publishing a GitHub release publishes the package to npm. The release tag must match the version in `package.json`, such as `v0.6.0`.

@@ -22,7 +22,13 @@ const tags = ({ title, canonical, meta }: Head) =>
 export async function prerender(root: string) {
   const out = resolve(root, "out");
   const server = resolve(root, ".server");
-  const template = await readFile(join(out, "index.html"), "utf8");
+  // Keep the theme entry points separate so the first paint needs just one stylesheet.
+  const manifest = JSON.parse(
+    await readFile(join(out, ".vite/manifest.json"), "utf8"),
+  );
+  const template = (await readFile(join(out, "index.html"), "utf8"))
+    .replaceAll('"/index.css"', `"/${manifest["index.css"].file}"`)
+    .replaceAll('"/studio.css"', `"/${manifest["studio.css"].file}"`);
   const { origin, paths, render }: typeof import("./server") = await import(
     pathToFileURL(join(server, "server.js")).href
   );

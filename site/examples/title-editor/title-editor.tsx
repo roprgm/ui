@@ -9,7 +9,7 @@ import { Select } from "@roprgm/ui/select";
 import { Separator } from "@roprgm/ui/separator";
 import { Slider } from "@roprgm/ui/slider";
 import { Toggle, ToggleGroup } from "@roprgm/ui/toggle-group";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { EyeIcon } from "@/ui/icons";
 
 const fonts = [
@@ -21,6 +21,7 @@ const fonts = [
 const defaultSize = 32;
 
 export default function TitleEditor() {
+  const alignment = useId();
   const [title, setTitle] = useState("Northern Lights");
   const [font, setFont] = useState(fonts[0].value);
   const [size, setSize] = useState(38);
@@ -36,10 +37,10 @@ export default function TitleEditor() {
     <div className="mx-auto max-w-lg py-3 @sm:px-3">
       <div className="material-panel">
         <Section className="flex-row items-center">
-          <h3 className="flex-1 font-semibold">Title editor</h3>
+          <h2 className="flex-1 font-semibold">Title editor</h2>
           <IconButton
             label="Show title"
-            className="studio-pad aria-pressed:bg-control-hover [--studio-light:var(--color-success)]"
+            className="studio-pad [--studio-light:var(--color-success)]"
             aria-pressed={visible}
             onClick={() => setVisible(!visible)}
           >
@@ -84,7 +85,7 @@ export default function TitleEditor() {
               {(["left", "center", "right"] as const).map((side) => (
                 <Toggle
                   key={side}
-                  name="alignment"
+                  name={alignment}
                   className="capitalize"
                   checked={align === side}
                   onChange={() => setAlign(side)}
@@ -94,14 +95,14 @@ export default function TitleEditor() {
               ))}
             </ToggleGroup>
             <Button
-              className="studio-pad aria-pressed:bg-control-hover"
+              className="studio-pad"
               aria-pressed={bold}
               onClick={() => setBold(!bold)}
             >
               Bold
             </Button>
             <Button
-              className="studio-pad aria-pressed:bg-control-hover"
+              className="studio-pad"
               aria-pressed={italic}
               onClick={() => setItalic(!italic)}
             >

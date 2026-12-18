@@ -32,6 +32,7 @@
     "dev": "vite",
     "check": "biome check --write && tsc",
     "build": "bun scripts/registry.ts && biome format --write registry.json && tsc -p tsconfig.build.json && shadcn build -o site/public/r && vite build",
+    "test:studio": "playwright test",
     "prepublishOnly": "bun run build"
   },
   "peerDependencies": {
@@ -45,7 +46,9 @@
   "devDependencies": {
     "@biomejs/biome": "2.5.15",
     "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
     "@mdx-js/rollup": "^3.1.1",
+    "@playwright/test": "1.65.0",
     "@stefanprobst/rehype-extract-toc": "^3.0.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/mdx": "^2.0.14",

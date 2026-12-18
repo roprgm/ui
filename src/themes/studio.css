@@ -6,6 +6,8 @@
   --font-sans: "Geist Variable", "Geist", system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
   --font-weight-selected: 500;
+  --button-transition: none;
+  --button-travel: 0px;
   --radius-xs: 2px;
   --radius-sm: 3px;
   --radius-md: 4px;
@@ -83,10 +85,13 @@
 
 /* Shade the fill a control already has, including a primary or custom fill. */
 @utility material-control {
-  background-image: linear-gradient(transparent, oklch(0% 0 0 / 0.18));
+  background-image: var(
+    --studio-face,
+    linear-gradient(transparent, oklch(0% 0 0 / 0.18))
+  );
 }
 
-.segmented {
+@utility segmented {
   margin-block: 0;
   padding: 2px;
   font-size: 12px;
@@ -97,111 +102,115 @@
   }
 }
 
-[data-slot="tab"]:active {
-  translate: none;
-}
-
-/* A press lights the whole face, including the label. Popup anchors stay put. */
-:is(
-  [data-slot="button"],
-  [data-slot="icon-button"],
-  [data-slot="copy-button"],
-  [data-slot="toast-action"],
-  [data-slot="notice-close"]
-) {
-  --shadow-control: var(--studio-shadow);
-  transition: none;
-
-  @layer components {
+@layer components {
+  :is(
+    [data-slot="button"],
+    [data-slot="icon-button"],
+    [data-slot="copy-button"],
+    [data-slot="toast-action"],
+    [data-slot="notice-close"]
+  ) {
+    --shadow-control: var(--studio-shadow);
     position: relative;
     font-weight: 500;
 
     &[data-size="sm"] {
       font-size: 12px;
     }
-  }
 
-  /* The edge light fades down the sides of the face. */
-  &:is(.material-control, .studio-pad, [aria-pressed="true"])::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 1px var(--edge-light, oklch(100% 0 0 / 0.08));
-    mask-image: linear-gradient(var(--color-level-0), transparent 40%);
-    pointer-events: none;
-  }
+    /* The edge light fades down the sides of the face. */
+    &:is(.material-control, .studio-pad, [aria-pressed="true"])::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px var(--studio-edge, oklch(100% 0 0 / 0.08));
+      mask-image: linear-gradient(var(--color-level-0), transparent 40%);
+      pointer-events: none;
+    }
 
-  &:active {
-    translate: none;
-  }
+    &[data-variant="ghost"] {
+      --color-secondary: var(--color-foreground);
+      --color-pressed: var(--color-hover);
+    }
 
-  &[data-variant="ghost"] {
-    color: var(--color-foreground);
-    --color-pressed: var(--color-hover);
-  }
+    &:not(.studio-pad)[aria-pressed="true"] {
+      @apply material-control;
+      --color-control: var(--color-accent);
+      --color-control-hover: var(--color-primary-hover);
+      --color-hover: var(--color-primary-hover);
+      --color-foreground: var(--color-on-accent);
+    }
 
-  &:not(.studio-pad)[aria-pressed="true"] {
-    @apply material-control;
-    background-color: var(--color-accent);
-    color: var(--color-on-accent);
-
-    &:where(:hover, [data-popup-open]) {
-      background-color: var(--color-primary-hover);
+    &:not(.studio-pad):active::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: oklch(100% 0 0 / 0.15);
+      pointer-events: none;
     }
   }
 
-  &:not(.studio-pad):active::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: oklch(100% 0 0 / 0.15);
-    pointer-events: none;
+  /* Keep the same matte fill through hover and press, even on a ghost icon button. */
+  .studio-pad:is([data-slot="button"], [data-slot="icon-button"]) {
+    --button-travel: 1px;
+    --studio-edge: oklch(100% 0 0 / 0.11);
+    --studio-shade: transparent;
+    --studio-tint: transparent;
+    --studio-face:
+      linear-gradient(var(--studio-shade), var(--studio-shade)),
+      linear-gradient(var(--studio-tint), var(--studio-tint)),
+      linear-gradient(oklch(100% 0 0 / 0.05), transparent);
+    --shadow-control: 0 0 0 1px var(--color-field), var(--studio-shadow);
+    --color-foreground: var(--color-accent);
+    --color-control-hover: var(--color-control);
+    --color-hover: var(--color-control);
+    --color-pressed: var(--color-control);
+    --color-primary: var(--color-control);
+    --color-primary-hover: var(--color-control);
+    --color-on-primary: var(--color-foreground);
+    background-color: var(--color-control);
+    background-image: var(--studio-face);
+    box-shadow: var(--shadow-control);
+    font-size: 11.5px;
+    font-weight: 600;
+
+    &:is(:hover, [data-popup-open]) {
+      --studio-shade: oklch(100% 0 0 / 0.06);
+    }
+
+    &:active {
+      --studio-shade: oklch(0% 0 0 / 0.25);
+      --studio-edge: transparent;
+      --studio-shadow:
+        0 0 0.5px oklch(0% 0 0 / 0.3), 0 0.5px 0.5px oklch(0% 0 0 / 0.3);
+    }
+
+    &[aria-pressed="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 6px 2px;
+      height: 2px;
+      border-radius: 9999px;
+      background-color: currentColor;
+      pointer-events: none;
+      forced-color-adjust: none;
+    }
+
+    &[aria-pressed="true"] {
+      --studio-tint: color-mix(in srgb, currentColor 14%, transparent);
+      --color-foreground: color-mix(
+        in oklab,
+        var(--studio-light, var(--color-focus)) 70%,
+        var(--color-accent)
+      );
+    }
   }
 }
 
-/* A press moves the pad. Selection tints its face. */
-.studio-pad:is([data-slot="button"], [data-slot="icon-button"]) {
-  --pad-shade: transparent;
-  --pad-tint: transparent;
-  --edge-light: oklch(100% 0 0 / 0.11);
-  background:
-    linear-gradient(var(--pad-shade), var(--pad-shade)),
-    linear-gradient(var(--pad-tint), var(--pad-tint)),
-    linear-gradient(var(--color-level-6), var(--color-level-5));
-  box-shadow:
-    0 0 0 1px var(--color-level-1),
-    var(--studio-shadow);
-  color: var(--color-accent);
-  font-size: 11.5px;
-  font-weight: 600;
-
-  &:is(:hover, [data-popup-open]) {
-    --pad-shade: oklch(100% 0 0 / 0.06);
-  }
-
-  &:active {
-    --pad-shade: oklch(0% 0 0 / 0.25);
-    --edge-light: transparent;
-    --studio-shadow:
-      0 0 0.5px oklch(0% 0 0 / 0.3), 0 0.5px 0.5px oklch(0% 0 0 / 0.3);
-
-    &:not([aria-haspopup]) {
-      translate: 0 1px;
-    }
-  }
-
-  &[aria-pressed="true"] {
-    --pad-tint: color-mix(in srgb, currentColor 14%, transparent);
-    color: color-mix(
-      in oklab,
-      var(--studio-light, var(--color-focus)) 70%,
-      var(--color-foreground)
-    );
-  }
-
-  &:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+@layer utilities {
+  .studio-pad:is(:disabled, [data-disabled], [aria-disabled="true"]) {
     opacity: 52%;
   }
 }

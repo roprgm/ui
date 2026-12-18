@@ -29,7 +29,14 @@ export default defineConfig({
   ],
   environments: {
     // One bundle with every page, so navigating fetches nothing.
-    client: { build: { outDir: "out", chunkSizeWarningLimit: 2000 } },
+    client: {
+      build: {
+        outDir: "out",
+        chunkSizeWarningLimit: 2000,
+        manifest: true,
+        rolldownOptions: { input: ["index.html", "index.css", "studio.css"] },
+      },
+    },
     ssr: {
       build: { outDir: ".server", rolldownOptions: { input: "server.tsx" } },
     },

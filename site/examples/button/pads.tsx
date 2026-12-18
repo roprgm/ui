@@ -9,14 +9,14 @@ export default function Pads() {
   return (
     <>
       <Button
-        className="studio-pad aria-pressed:bg-control-hover"
+        className="studio-pad"
         aria-pressed={grid}
         onClick={() => setGrid(!grid)}
       >
         Grid
       </Button>
       <Button
-        className="studio-pad aria-pressed:bg-control-hover"
+        className="studio-pad"
         aria-pressed={snap}
         onClick={() => setSnap(!snap)}
       >

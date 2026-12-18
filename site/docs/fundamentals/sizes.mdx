@@ -14,6 +14,10 @@ Controls are 28px tall, with 24px and 32px sizes, from tokens a theme can scale.
 
 <Reference entries={sizes} />
 
+## Button presses
+
+`--button-travel` sets how far a button moves when pressed. It defaults to 1px. Studio sets it to zero for regular buttons and 1px for pads. Popup triggers stay put. `--button-transition` controls how quickly the button responds. Studio uses `none` for an immediate press.
+
 ## Corners
 
 Corners take Tailwind's scale: `rounded-md` for controls, `rounded-lg` for lists, and `rounded-xl` for cards and popups. Nested corners are concentric: the outer radius less the inset.
